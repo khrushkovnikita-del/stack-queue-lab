@@ -1,6 +1,6 @@
 #include <iostream>
 #include <string>
-#include "translator.h"
+#include "Translator.h"
 #include <locale.h>
 
 int main() {
