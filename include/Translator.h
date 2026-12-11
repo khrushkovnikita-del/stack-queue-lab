@@ -7,13 +7,13 @@
 
 
 struct Token {
-    std::string text;        // прочитанный кусок
-    bool isNumber = false;   // true — число, false — знак или скобка
-    bool isIdent = false;    // true, если это имя переменной
-    double value = 0;        // значение ("" -> double)
+    std::string text;        // РїСЂРѕС‡РёС‚Р°РЅРЅС‹Р№ РєСѓСЃРѕРє
+    bool isNumber = false;   // true вЂ” С‡РёСЃР»Рѕ, false вЂ” Р·РЅР°Рє РёР»Рё СЃРєРѕР±РєР°
+    bool isIdent = false;    // true, РµСЃР»Рё СЌС‚Рѕ РёРјСЏ РїРµСЂРµРјРµРЅРЅРѕР№
+    double value = 0;        // Р·РЅР°С‡РµРЅРёРµ ("" -> double)
 };
 
-// Читает ИМЯ ПЕРЕМЕННОЙ
+// Р§РёС‚Р°РµС‚ РРњРЇ РџР•Р Р•РњР•РќРќРћР™
 inline Token readIdentifier(const std::string& s, size_t start) {
     size_t j = start;
     while (j < s.size()) {
@@ -30,68 +30,68 @@ inline Token readIdentifier(const std::string& s, size_t start) {
 
     Token t;
     t.text = s.substr(start, j - start);
-    t.isIdent = true; // - переменная
+    t.isIdent = true; // - РїРµСЂРµРјРµРЅРЅР°СЏ
     return t;
 }
 
-// Читает ЧИСЛО, которое начинается c позиции start.
+// Р§РёС‚Р°РµС‚ Р§РРЎР›Рћ, РєРѕС‚РѕСЂРѕРµ РЅР°С‡РёРЅР°РµС‚СЃСЏ c РїРѕР·РёС†РёРё start.
 inline Token readNumber(const std::string& s, size_t start) {
 
-    enum class St { S, Q1, Q2, Q3, Q4 };  // имена состояний КА
+    enum class St { S, Q1, Q2, Q3, Q4 };  // РёРјРµРЅР° СЃРѕСЃС‚РѕСЏРЅРёР№ РљРђ
     St st = St::S;
     size_t j = start;
-    bool go = true;                       // число продолжается
+    bool go = true;                       // С‡РёСЃР»Рѕ РїСЂРѕРґРѕР»Р¶Р°РµС‚СЃСЏ
 
     while (go && j < s.size()) {
         char c = s[j];
 
         switch (st) {
-        case St::S:                       // начальная позиция
+        case St::S:                       // РЅР°С‡Р°Р»СЊРЅР°СЏ РїРѕР·РёС†РёСЏ
             if (c >= '1' && c <= '9') { st = St::Q1; j++; }
             else if (c == '0') { st = St::Q2; j++; }
-            else throw std::runtime_error("число не может начинаться с точки");
+            else throw std::runtime_error("С‡РёСЃР»Рѕ РЅРµ РјРѕР¶РµС‚ РЅР°С‡РёРЅР°С‚СЊСЃСЏ СЃ С‚РѕС‡РєРё");
             break;
 
-        case St::Q1:                      // целая часть
+        case St::Q1:                      // С†РµР»Р°СЏ С‡Р°СЃС‚СЊ
             if (c >= '0' && c <= '9') { j++; }
             else if (c == '.') { st = St::Q3; j++; }
-            else go = false;              // число закончилось
+            else go = false;              // С‡РёСЃР»Рѕ Р·Р°РєРѕРЅС‡РёР»РѕСЃСЊ
             break;
 
-        case St::Q2:                      //одиночный ноль
+        case St::Q2:                      //РѕРґРёРЅРѕС‡РЅС‹Р№ РЅРѕР»СЊ
             if (c == '.') { st = St::Q3; j++; }
             else if (c >= '0' && c <= '9')
-                throw std::runtime_error("ведущие нули запрещены");  // 0123 и тд
+                throw std::runtime_error("РІРµРґСѓС‰РёРµ РЅСѓР»Рё Р·Р°РїСЂРµС‰РµРЅС‹");  // 0123 Рё С‚Рґ
             else go = false;
             break;
 
         case St::Q3:
             if (c >= '0' && c <= '9') { st = St::Q4; j++; }
-            else throw std::runtime_error("после точки должна быть цифра");
+            else throw std::runtime_error("РїРѕСЃР»Рµ С‚РѕС‡РєРё РґРѕР»Р¶РЅР° Р±С‹С‚СЊ С†РёС„СЂР°");
             break;
 
-        case St::Q4:                      // дробная часть
+        case St::Q4:                      // РґСЂРѕР±РЅР°СЏ С‡Р°СЃС‚СЊ
             if (c >= '0' && c <= '9') { j++; }
-            else if (c == '.') throw std::runtime_error("в числе несколько точек");
+            else if (c == '.') throw std::runtime_error("РІ С‡РёСЃР»Рµ РЅРµСЃРєРѕР»СЊРєРѕ С‚РѕС‡РµРє");
             else go = false;
             break;
         }
     }
 
-    if (st == St::Q3)                     // строка кончилась сразу после точки
-        throw std::runtime_error("число не может заканчиваться точкой");
+    if (st == St::Q3)                     // СЃС‚СЂРѕРєР° РєРѕРЅС‡РёР»Р°СЃСЊ СЃСЂР°Р·Сѓ РїРѕСЃР»Рµ С‚РѕС‡РєРё
+        throw std::runtime_error("С‡РёСЃР»Рѕ РЅРµ РјРѕР¶РµС‚ Р·Р°РєР°РЅС‡РёРІР°С‚СЊСЃСЏ С‚РѕС‡РєРѕР№");
 
     Token t;
-    t.text = s.substr(start, j - start);  // вырезаем прочитанный кусок
+    t.text = s.substr(start, j - start);  // РІС‹СЂРµР·Р°РµРј РїСЂРѕС‡РёС‚Р°РЅРЅС‹Р№ РєСѓСЃРѕРє
     t.isNumber = true;
-    std::istringstream iss(t.text);                  // создаём поток из нашей строки
-    iss.imbue(std::locale::classic());               // classic() — эталонная "C" локаль, где разделитель ТОЧКА
-    iss >> t.value;                                  // читаем число в double         
-    //пришлось так сделать, т.к при setlocale дробное значение обрезается
+    std::istringstream iss(t.text);                  // СЃРѕР·РґР°С‘Рј РїРѕС‚РѕРє РёР· РЅР°С€РµР№ СЃС‚СЂРѕРєРё
+    iss.imbue(std::locale::classic());               // classic() вЂ” СЌС‚Р°Р»РѕРЅРЅР°СЏ "C" Р»РѕРєР°Р»СЊ, РіРґРµ СЂР°Р·РґРµР»РёС‚РµР»СЊ РўРћР§РљРђ
+    iss >> t.value;                                  // С‡РёС‚Р°РµРј С‡РёСЃР»Рѕ РІ double         
+    //РїСЂРёС€Р»РѕСЃСЊ С‚Р°Рє СЃРґРµР»Р°С‚СЊ, С‚.Рє РїСЂРё setlocale РґСЂРѕР±РЅРѕРµ Р·РЅР°С‡РµРЅРёРµ РѕР±СЂРµР·Р°РµС‚СЃСЏ
     return t;
 }
 
-inline std::vector<Token> tokenize(const std::string& s) { // лексический анализ(строку в набор токенов)
+inline std::vector<Token> tokenize(const std::string& s) { // Р»РµРєСЃРёС‡РµСЃРєРёР№ Р°РЅР°Р»РёР·(СЃС‚СЂРѕРєСѓ РІ РЅР°Р±РѕСЂ С‚РѕРєРµРЅРѕРІ)
     std::vector<Token> out;
     size_t i = 0;
 
@@ -105,50 +105,50 @@ inline std::vector<Token> tokenize(const std::string& s) { // лексический анализ
         if ((c >= '0' && c <= '9') || c == '.') {
             Token t = readNumber(s, i);
             out.push_back(t);
-            i += t.text.size();           // перепрыгнули через число
+            i += t.text.size();           // РїРµСЂРµРїСЂС‹РіРЅСѓР»Рё С‡РµСЂРµР· С‡РёСЃР»Рѕ
             continue;
         }
 
-        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_') {// переменная
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_') {// РїРµСЂРµРјРµРЅРЅР°СЏ
             Token t = readIdentifier(s, i);
             out.push_back(t);
             i += t.text.size();
             continue;
         }
 
-        if (c == '*' && i + 1 < s.size() && s[i + 1] == '*') {//возведение в степень
+        if (c == '*' && i + 1 < s.size() && s[i + 1] == '*') {//РІРѕР·РІРµРґРµРЅРёРµ РІ СЃС‚РµРїРµРЅСЊ
             Token t;
             t.text = "**";
             t.isNumber = false;
             out.push_back(t);
-            i += 2;                 // перепрыгнули через обе звёздочки
+            i += 2;                 // РїРµСЂРµРїСЂС‹РіРЅСѓР»Рё С‡РµСЂРµР· РѕР±Рµ Р·РІС‘Р·РґРѕС‡РєРё
             continue;
         }
 
-        // если не число то это знак или скобка
+        // РµСЃР»Рё РЅРµ С‡РёСЃР»Рѕ С‚Рѕ СЌС‚Рѕ Р·РЅР°Рє РёР»Рё СЃРєРѕР±РєР°
         if (c != '+' && c != '-' && c != '*' && c != '/' && c != '^' && c != '(' && c != ')' && c != '=')
-            throw std::runtime_error("недопустимый символ");
+            throw std::runtime_error("РЅРµРґРѕРїСѓСЃС‚РёРјС‹Р№ СЃРёРјРІРѕР»");
 
         Token t;
-        t.text = std::string(1, c);       // строка из одного символа
-        t.isNumber = false;               // это не число
+        t.text = std::string(1, c);       // СЃС‚СЂРѕРєР° РёР· РѕРґРЅРѕРіРѕ СЃРёРјРІРѕР»Р°
+        t.isNumber = false;               // СЌС‚Рѕ РЅРµ С‡РёСЃР»Рѕ
         out.push_back(t);
         i++;
     }
     return out;
 }
 
-// синтаксический анализ
+// СЃРёРЅС‚Р°РєСЃРёС‡РµСЃРєРёР№ Р°РЅР°Р»РёР·
 inline void checkSyntax(std::vector<Token>& tokens) {
     if (tokens.empty()) return;
     enum class State {
-        EXPECT_NUMBER, // ожидаем число или скобку
-        EXPECT_OPERATOR // ожидаем знак
+        EXPECT_NUMBER, // РѕР¶РёРґР°РµРј С‡РёСЃР»Рѕ РёР»Рё СЃРєРѕР±РєСѓ
+        EXPECT_OPERATOR // РѕР¶РёРґР°РµРј Р·РЅР°Рє
     };
 
     State st = State::EXPECT_NUMBER;
-    Stack<char> brackets; // стэк скобок
-    const Token* prev = nullptr; //предыдущий элемент
+    Stack<char> brackets; // СЃС‚СЌРє СЃРєРѕР±РѕРє
+    const Token* prev = nullptr; //РїСЂРµРґС‹РґСѓС‰РёР№ СЌР»РµРјРµРЅС‚
 
     for (Token& t : tokens) {
         if (st == State::EXPECT_NUMBER) {
@@ -158,25 +158,25 @@ inline void checkSyntax(std::vector<Token>& tokens) {
             else if (t.text == "(") {
                 brackets.push('(');
             }
-            else if (t.text == "+" || t.text == "-") {//унарные операции
+            else if (t.text == "+" || t.text == "-") {//СѓРЅР°СЂРЅС‹Рµ РѕРїРµСЂР°С†РёРё
                 if (prev != nullptr && (prev->isNumber || prev->text == ")"))
-                    throw std::runtime_error("оператор '" + t.text + "' в неподходящем месте");
-                t.text = "u" + t.text;// меняем текст токена на u(-+) - унарный
+                    throw std::runtime_error("РѕРїРµСЂР°С‚РѕСЂ '" + t.text + "' РІ РЅРµРїРѕРґС…РѕРґСЏС‰РµРј РјРµСЃС‚Рµ");
+                t.text = "u" + t.text;// РјРµРЅСЏРµРј С‚РµРєСЃС‚ С‚РѕРєРµРЅР° РЅР° u(-+) - СѓРЅР°СЂРЅС‹Р№
                 st = State::EXPECT_NUMBER;
             }
             else {
-                throw std::runtime_error("ожидалось число или '(', а найдено '" + t.text + "'");
+                throw std::runtime_error("РѕР¶РёРґР°Р»РѕСЃСЊ С‡РёСЃР»Рѕ РёР»Рё '(', Р° РЅР°Р№РґРµРЅРѕ '" + t.text + "'");
             }
         }
-        else {//ждем знак
+        else {//Р¶РґРµРј Р·РЅР°Рє
             if (t.isNumber || t.isIdent || t.text == "(") {
-                throw std::runtime_error("ожидался оператор, а найдено '" + t.text + "'");
+                throw std::runtime_error("РѕР¶РёРґР°Р»СЃСЏ РѕРїРµСЂР°С‚РѕСЂ, Р° РЅР°Р№РґРµРЅРѕ '" + t.text + "'");
             }
             else if (t.text == ")") {
                 if (brackets.isEmpty()) {
-                    throw std::runtime_error("лишняя ')'");
+                    throw std::runtime_error("Р»РёС€РЅСЏСЏ ')'");
                 }
-                brackets.pop(); // Снимаем скобку со стека (пара найдена)
+                brackets.pop(); // РЎРЅРёРјР°РµРј СЃРєРѕР±РєСѓ СЃРѕ СЃС‚РµРєР° (РїР°СЂР° РЅР°Р№РґРµРЅР°)
             }
             else {
                 st = State::EXPECT_NUMBER;
@@ -186,15 +186,15 @@ inline void checkSyntax(std::vector<Token>& tokens) {
     }
 
     if (st == State::EXPECT_NUMBER) {
-        throw std::runtime_error("выражение оборвано: не хватает числа в конце");
+        throw std::runtime_error("РІС‹СЂР°Р¶РµРЅРёРµ РѕР±РѕСЂРІР°РЅРѕ: РЅРµ С…РІР°С‚Р°РµС‚ С‡РёСЃР»Р° РІ РєРѕРЅС†Рµ");
     }
 
     if (!brackets.isEmpty()) {
-        throw std::runtime_error("не закрыта '('");
+        throw std::runtime_error("РЅРµ Р·Р°РєСЂС‹С‚Р° '('");
     }
 }
 
-// приоритет оператора
+// РїСЂРёРѕСЂРёС‚РµС‚ РѕРїРµСЂР°С‚РѕСЂР°
 inline int priority(const std::string& op) {
     if (op == "+" || op == "-")        return 1;
     if (op == "*" || op == "/")        return 2;
@@ -203,15 +203,15 @@ inline int priority(const std::string& op) {
     return 0;
 }
 
-// Является ли оператор правоассоциативным(то-есть справа налево, а не слева направо)
+// РЇРІР»СЏРµС‚СЃСЏ Р»Рё РѕРїРµСЂР°С‚РѕСЂ РїСЂР°РІРѕР°СЃСЃРѕС†РёР°С‚РёРІРЅС‹Рј(С‚Рѕ-РµСЃС‚СЊ СЃРїСЂР°РІР° РЅР°Р»РµРІРѕ, Р° РЅРµ СЃР»РµРІР° РЅР°РїСЂР°РІРѕ)
 inline bool isRightAssoc(const std::string& op) {
     return op == "^" || op == "**" || op == "u+" || op == "u-";
 }
 
-// ИНФИКС В ПОСТФИКС
+// РРќР¤РРљРЎ Р’ РџРћРЎРўР¤РРљРЎ
 inline std::vector<Token> toPostfix(const std::vector<Token>& p) {
-    std::vector<Token> out;       //ответ
-    Stack<std::string> st;        //текст оператора
+    std::vector<Token> out;       //РѕС‚РІРµС‚
+    Stack<std::string> st;        //С‚РµРєСЃС‚ РѕРїРµСЂР°С‚РѕСЂР°
 
     for (const Token& t : p) {
         if (t.isNumber || t.isIdent) {
@@ -220,23 +220,23 @@ inline std::vector<Token> toPostfix(const std::vector<Token>& p) {
         else if (t.text == "(") {
             st.push("(");
         }
-        else if (t.text == ")") {//выталкиваем всё до ")"
+        else if (t.text == ")") {//РІС‹С‚Р°Р»РєРёРІР°РµРј РІСЃС‘ РґРѕ ")"
             while (!st.isEmpty() && st.top() != "(") {
                 Token op;
                 op.text = st.top();
                 out.push_back(op);
                 st.pop();
             }
-            if (!st.isEmpty()) st.pop();        // убираем '('
+            if (!st.isEmpty()) st.pop();        // СѓР±РёСЂР°РµРј '('
         }
         else {
-            // Выталкиваем из стека равные или которые сильнее. Для правоассоциативных равные не выталкиваем.
+            // Р’С‹С‚Р°Р»РєРёРІР°РµРј РёР· СЃС‚РµРєР° СЂР°РІРЅС‹Рµ РёР»Рё РєРѕС‚РѕСЂС‹Рµ СЃРёР»СЊРЅРµРµ. Р”Р»СЏ РїСЂР°РІРѕР°СЃСЃРѕС†РёР°С‚РёРІРЅС‹С… СЂР°РІРЅС‹Рµ РЅРµ РІС‹С‚Р°Р»РєРёРІР°РµРј.
             while (!st.isEmpty()) {
                 const std::string& top = st.top();
                 if (top == "(") break;
 
-                int pTop = priority(top);//последний в стэке
-                int pCur = priority(t.text);//текущий
+                int pTop = priority(top);//РїРѕСЃР»РµРґРЅРёР№ РІ СЃС‚СЌРєРµ
+                int pCur = priority(t.text);//С‚РµРєСѓС‰РёР№
 
                 if (pTop > pCur) {
                     out.push_back(Token{ top, false, 0 });
@@ -252,7 +252,7 @@ inline std::vector<Token> toPostfix(const std::vector<Token>& p) {
         }
     }
 
-    //остаток стека в ответ
+    //РѕСЃС‚Р°С‚РѕРє СЃС‚РµРєР° РІ РѕС‚РІРµС‚
     while (!st.isEmpty()) {
         out.push_back(Token{ st.top(), false, 0 });
         st.pop();
@@ -262,7 +262,7 @@ inline std::vector<Token> toPostfix(const std::vector<Token>& p) {
 }
 
 
-//Вычисление по постфиксной записи
+//Р’С‹С‡РёСЃР»РµРЅРёРµ РїРѕ РїРѕСЃС‚С„РёРєСЃРЅРѕР№ Р·Р°РїРёСЃРё
 inline double Calculate(const std::vector<Token>& postfix, const std::map<std::string, double>& vars) {
     Stack<double> st;
     for (const Token& t : postfix) {
@@ -272,12 +272,12 @@ inline double Calculate(const std::vector<Token>& postfix, const std::map<std::s
         else if (t.isIdent) {
             auto it = vars.find(t.text);
             if (it == vars.end())
-                throw std::runtime_error("неизвестная переменная: " + t.text);
+                throw std::runtime_error("РЅРµРёР·РІРµСЃС‚РЅР°СЏ РїРµСЂРµРјРµРЅРЅР°СЏ: " + t.text);
             st.push(it->second);
         }
         else {
             if (t.text == "u-" || t.text == "u+") {
-                if (st.isEmpty()) throw std::runtime_error("не хватает операнда для " + t.text);
+                if (st.isEmpty()) throw std::runtime_error("РЅРµ С…РІР°С‚Р°РµС‚ РѕРїРµСЂР°РЅРґР° РґР»СЏ " + t.text);
 
                 double val = st.top();
                 st.pop();
@@ -286,7 +286,7 @@ inline double Calculate(const std::vector<Token>& postfix, const std::map<std::s
                 else st.push(val);
             }
             else {
-                if (st.size() < 2) throw std::runtime_error("не хватает операндов для " + t.text);
+                if (st.size() < 2) throw std::runtime_error("РЅРµ С…РІР°С‚Р°РµС‚ РѕРїРµСЂР°РЅРґРѕРІ РґР»СЏ " + t.text);
 
                 double right = st.top(); st.pop();
                 double left = st.top(); st.pop();
@@ -295,7 +295,7 @@ inline double Calculate(const std::vector<Token>& postfix, const std::map<std::s
                 else if (t.text == "-") st.push(left - right);
                 else if (t.text == "*") st.push(left * right);
                 else if (t.text == "/") {
-                    if (right == 0.0) throw std::runtime_error("деление на ноль");
+                    if (right == 0.0) throw std::runtime_error("РґРµР»РµРЅРёРµ РЅР° РЅРѕР»СЊ");
                     st.push(left / right);
                 }
                 else if (t.text == "^" || t.text == "**") {
@@ -305,6 +305,6 @@ inline double Calculate(const std::vector<Token>& postfix, const std::map<std::s
         }
     }
 
-    if (st.size() != 1) throw std::runtime_error("ошибка в выражении: лишние числа или операторы");
-    return st.top(); // В стеке должен остаться ровно один элемент
+    if (st.size() != 1) throw std::runtime_error("РѕС€РёР±РєР° РІ РІС‹СЂР°Р¶РµРЅРёРё: Р»РёС€РЅРёРµ С‡РёСЃР»Р° РёР»Рё РѕРїРµСЂР°С‚РѕСЂС‹");
+    return st.top(); // Р’ СЃС‚РµРєРµ РґРѕР»Р¶РµРЅ РѕСЃС‚Р°С‚СЊСЃСЏ СЂРѕРІРЅРѕ РѕРґРёРЅ СЌР»РµРјРµРЅС‚
 }
