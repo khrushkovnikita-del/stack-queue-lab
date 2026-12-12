@@ -49,7 +49,7 @@ inline Token readNumber(const std::string& s, size_t start) {
         case St::S:                       // начальная позиция
             if (c >= '1' && c <= '9') { st = St::Q1; j++; }
             else if (c == '0') { st = St::Q2; j++; }
-            else throw std::runtime_error("число не может начинаться с точки");
+            else throw std::runtime_error("number cannot start with a dot");
             break;
 
         case St::Q1:                      // целая часть
@@ -61,25 +61,25 @@ inline Token readNumber(const std::string& s, size_t start) {
         case St::Q2:                      //одиночный ноль
             if (c == '.') { st = St::Q3; j++; }
             else if (c >= '0' && c <= '9')
-                throw std::runtime_error("ведущие нули запрещены");  // 0123 и тд
+                throw std::runtime_error("leading zeros are not allowed");  // 0123 и тд
             else go = false;
             break;
 
         case St::Q3:
             if (c >= '0' && c <= '9') { st = St::Q4; j++; }
-            else throw std::runtime_error("после точки должна быть цифра");
+            else throw std::runtime_error("digit expected after dot");
             break;
 
         case St::Q4:                      // дробная часть
             if (c >= '0' && c <= '9') { j++; }
-            else if (c == '.') throw std::runtime_error("в числе несколько точек");
+            else if (c == '.') throw std::runtime_error("multiple dots in number");
             else go = false;
             break;
         }
     }
 
     if (st == St::Q3)                     // строка кончилась сразу после точки
-        throw std::runtime_error("число не может заканчиваться точкой");
+        throw std::runtime_error("number cannot end with a dot");
 
     Token t;
     t.text = s.substr(start, j - start);  // вырезаем прочитанный кусок
@@ -127,7 +127,7 @@ inline std::vector<Token> tokenize(const std::string& s) { // лексическ
 
         // если не число то это знак или скобка
         if (c != '+' && c != '-' && c != '*' && c != '/' && c != '^' && c != '(' && c != ')' && c != '=')
-            throw std::runtime_error("недопустимый символ");
+            throw std::runtime_error("invalid character");
 
         Token t;
         t.text = std::string(1, c);       // строка из одного символа
@@ -160,21 +160,21 @@ inline void checkSyntax(std::vector<Token>& tokens) {
             }
             else if (t.text == "+" || t.text == "-") {//унарные операции
                 if (prev != nullptr && (prev->isNumber || prev->text == ")"))
-                    throw std::runtime_error("оператор '" + t.text + "' в неподходящем месте");
+                    throw std::runtime_error("operator '" + t.text + "' in wrong place");
                 t.text = "u" + t.text;// меняем текст токена на u(-+) - унарный
                 st = State::EXPECT_NUMBER;
             }
             else {
-                throw std::runtime_error("ожидалось число или '(', а найдено '" + t.text + "'");
+                throw std::runtime_error("expected number or '(', found '" + t.text + "'");
             }
         }
         else {//ждем знак
             if (t.isNumber || t.isIdent || t.text == "(") {
-                throw std::runtime_error("ожидался оператор, а найдено '" + t.text + "'");
+                throw std::runtime_error("expected operator, found '" + t.text + "'");
             }
             else if (t.text == ")") {
                 if (brackets.isEmpty()) {
-                    throw std::runtime_error("лишняя ')'");
+                    throw std::runtime_error("unmatched ')'");
                 }
                 brackets.pop(); // Снимаем скобку со стека (пара найдена)
             }
@@ -186,11 +186,11 @@ inline void checkSyntax(std::vector<Token>& tokens) {
     }
 
     if (st == State::EXPECT_NUMBER) {
-        throw std::runtime_error("выражение оборвано: не хватает числа в конце");
+        throw std::runtime_error("unexpected end of expression");
     }
 
     if (!brackets.isEmpty()) {
-        throw std::runtime_error("не закрыта '('");
+        throw std::runtime_error("unmatched '('");
     }
 }
 
@@ -272,12 +272,12 @@ inline double Calculate(const std::vector<Token>& postfix, const std::map<std::s
         else if (t.isIdent) {
             auto it = vars.find(t.text);
             if (it == vars.end())
-                throw std::runtime_error("неизвестная переменная: " + t.text);
+                throw std::runtime_error("unknown variable: " + t.text);
             st.push(it->second);
         }
         else {
             if (t.text == "u-" || t.text == "u+") {
-                if (st.isEmpty()) throw std::runtime_error("не хватает операнда для " + t.text);
+                if (st.isEmpty()) throw std::runtime_error("missing operand for " + t.text);
 
                 double val = st.top();
                 st.pop();
@@ -286,7 +286,7 @@ inline double Calculate(const std::vector<Token>& postfix, const std::map<std::s
                 else st.push(val);
             }
             else {
-                if (st.size() < 2) throw std::runtime_error("не хватает операндов для " + t.text);
+                if (st.size() < 2) throw std::runtime_error("missing operands for " + t.text);
 
                 double right = st.top(); st.pop();
                 double left = st.top(); st.pop();
@@ -295,7 +295,7 @@ inline double Calculate(const std::vector<Token>& postfix, const std::map<std::s
                 else if (t.text == "-") st.push(left - right);
                 else if (t.text == "*") st.push(left * right);
                 else if (t.text == "/") {
-                    if (right == 0.0) throw std::runtime_error("деление на ноль");
+                    if (right == 0.0) throw std::runtime_error("division by zero");
                     st.push(left / right);
                 }
                 else if (t.text == "^" || t.text == "**") {
@@ -305,6 +305,6 @@ inline double Calculate(const std::vector<Token>& postfix, const std::map<std::s
         }
     }
 
-    if (st.size() != 1) throw std::runtime_error("ошибка в выражении: лишние числа или операторы");
+    if (st.size() != 1) throw std::runtime_error("expression error: extra numbers or operators");
     return st.top(); // В стеке должен остаться ровно один элемент
 }

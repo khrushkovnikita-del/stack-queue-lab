@@ -1,6 +1,6 @@
 #include <iostream>
 #include <string>
-#include "translator.h"
+#include "Translator.h"
 #include <locale.h>
 
 int main() {
@@ -39,17 +39,17 @@ int main() {
                 // Проверка, что мы не пытаемся перезаписать константу
                 for (const auto& var : varsToAssign) {
                     if (var == "PI" || var == "E") {
-                        throw std::runtime_error("нельзя перезаписать константу " + var);
+                        throw std::runtime_error("cannot overwrite constant " + var);
                     }
                 }
 
                 // Всё, что осталось — это правая часть (выражение)
                 std::vector<Token> exprTokens(tokens.begin() + i, tokens.end());
-                if (exprTokens.empty()) throw std::runtime_error("справа от '=' пусто");
+                if (exprTokens.empty()) throw std::runtime_error("empty right side of '='");
 
                 for (const auto& t : exprTokens) {
                     if (t.text == "=") {
-                        throw std::runtime_error("слева от '=' должна быть переменная, а не выражение");
+                        throw std::runtime_error("left side of '=' must be a variable, not an expression");
                     }
                 }
 
