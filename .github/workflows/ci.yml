@@ -1,0 +1,33 @@
+name: C++ CI with GTest
+
+on:
+  push:
+    branches: [ "*" ]
+  pull_request:
+    branches: [ "*" ]
+
+jobs:
+  build-and-test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    
+    # Указываем, что текущая ОС берется из матрицы
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Configure CMake
+      # На Linux CMake по умолчанию использует Makefile/Ninja, на Windows - Visual Studio
+      run: cmake -B build -S .
+
+    - name: Build
+      # Компилируем проект
+      run: cmake --build build --config Release
+
+    - name: Run tests
+      # Запускаем тесты (ключ -C Release нужен для Windows, на Linux он просто игнорируется)
+      working-directory: build
+      run: ctest -C Release --output-on-failure
