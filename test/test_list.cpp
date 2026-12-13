@@ -12,7 +12,7 @@
 template <typename T>
 List<T> createList(const std::vector<T>& elements) {
     List<T> list;
-    List<T>::Iterator tail = list.end();
+    typename List<T>::Iterator tail = list.end();
     bool isFirst = true;
     for (const auto& val : elements) {
         if (isFirst) {
